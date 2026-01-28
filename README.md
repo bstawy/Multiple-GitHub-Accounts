@@ -1,0 +1,226 @@
+# Multi-GitHub Accounts & Automatic Git Identity Setup (Windows / macOS / Linux)
+
+![GitHub stars](https://img.shields.io/github/stars/USERNAME/github-multiple-accounts-ssh?style=social)
+![GitHub forks](https://img.shields.io/github/forks/USERNAME/github-multiple-accounts-ssh?style=social)
+![License](https://img.shields.io/badge/license-MIT-green)
+
+> Complete guide to managing multiple GitHub accounts, folder-based Git identities, SSH commit signing, and per-project overrides.
+
+---
+
+## Overview
+
+We will:
+1. Create and configure SSH keys for multiple GitHub accounts
+2. Add SSH keys to the SSH agent
+3. Configure GitHub to use the SSH keys
+4. Set up a folder-based Git identity (Personal / Company)
+5. Configure global `.gitconfig` and `.gitignore`
+6. Enable SSH commit signing
+7. Verify everything
+8. Provide Windows / macOS/Linux commands separately where needed
+
+---
+
+## Folder Structure (Example)
+
+```
+C:/Users/mbast/dev/Projects/Personal   # personal repos
+C:/Users/mbast/dev/Projects/TCZ        # company repos
+```
+
+macOS / Linux:
+```
+~/dev/Projects/Personal
+~/dev/Projects/TCZ
+```
+
+All configuration files will be in your **home directory**:
+- `~/.ssh` (SSH keys)
+- `~/.gitconfig` (global Git config)
+- `~/.gitconfig-personal` (personal identity)
+- `~/.gitconfig-tcz` (company identity)
+- `~/.gitignore_global` (global ignores)
+
+On Windows, replace `~` with `C:/Users/USERNAME`
+
+---
+
+## Step 1: Create SSH Folder
+
+### macOS / Linux
+```bash
+mkdir -p ~/.ssh
+chmod 700 ~/.ssh
+```
+
+### Windows (Git Bash)
+```bash
+mkdir -p ~/.ssh
+chmod 700 ~/.ssh
+```
+
+---
+
+## Step 2: Generate SSH Keys for Each GitHub Account
+
+**Recommended:** `ed25519` keys
+
+### Personal
+```bash
+ssh-keygen -t ed25519 -C "your-personal-email@example.com" -f ~/.ssh/github-personal
+```
+
+### Company
+```bash
+ssh-keygen -t ed25519 -C "your-work-email@example.com" -f ~/.ssh/github-work
+```
+
+---
+
+## Step 3: Add SSH Keys to the SSH Agent
+
+### Start Agent
+```bash
+eval "$(ssh-agent -s)"
+```
+
+### Add Keys
+```bash
+ssh-add ~/.ssh/github-personal
+ssh-add ~/.ssh/github-work
+```
+
+---
+
+## Step 4: Register Public Keys on GitHub
+
+### Get Public Key
+```bash
+cat ~/.ssh/github-personal.pub
+cat ~/.ssh/github-work.pub
+```
+
+### Add to GitHub
+1. Log in to GitHub
+2. Settings → SSH and GPG Keys → New SSH Key
+3. Paste key & give a descriptive title
+4. Repeat for other account
+
+---
+
+## Step 5: Configure SSH Config File
+
+### Create / Open
+```bash
+touch ~/.ssh/config
+nano ~/.ssh/config
+```
+
+### Example Config
+```ssh
+# Personal GitHub
+Host personal-github
+  HostName github.com
+  User git
+  IdentityFile ~/.ssh/github-personal
+
+# Company GitHub
+Host company-github
+  HostName github.com
+  User git
+  IdentityFile ~/.ssh/github-work
+```
+
+> **Note:** Use forward slashes `/` on Windows, and paths must match actual location
+
+---
+
+## Step 6: Global Git Config (.gitconfig)
+
+### Create Global Config
+```bash
+touch ~/.gitconfig
+```
+
+### Configure Conditional Includes (Folder-based identity)
+
+**Windows paths:**
+```ini
+[includeIf "gitdir:C:/Users/mbast/dev/Projects/Personal/"]
+    path = C:/Users/mbast/.gitconfig-personal
+[includeIf "gitdir:C:/Users/mbast/dev/Projects/TCZ/"]
+    path = C:/Users/mbast/.gitconfig-tcz
+```
+
+**macOS / Linux paths:**
+```ini
+[includeIf "gitdir:~/dev/Projects/Personal/"]
+    path = ~/.gitconfig-personal
+[includeIf "gitdir:~/dev/Projects/TCZ/"]
+    path = ~/.gitconfig-tcz
+```
+
+### Per-Identity Files
+
+**~/.gitconfig-personal**
+```ini
+[user]
+    name = Mohamed Bastawiie
+    email = mohamed.bastawiie@gmail.com
+    signingkey = ~/.ssh/github-personal.pub
+```
+
+**~/.gitconfig-tcz**
+```ini
+[user]
+    name = Mohamed Bastawiie
+    email = mohamed@tcz.com
+    signingkey = ~/.ssh/github-work.pub
+```
+
+---
+
+## Step 8: Enable SSH Commit Signing
+
+```bash
+git config --global gpg.format ssh
+git config --global commit.gpgsign true
+```
+
+Verify in repo:
+```bash
+git log --show-signature -1
+```
+
+---
+
+## Step 9: Verify Everything
+
+```bash
+# Check identity
+git config user.name
+git config user.email
+# Show origin of values
+git config --show-origin --list
+# Test SSH to GitHub
+ssh -T git@personal-github
+ssh -T git@company-github
+```
+
+---
+
+## Step 10: Per-Project Override (Optional)
+
+Inside a repo:
+```bash
+git config user.name "Custom Name"
+git config user.email "custom@email.com"
+```
+
+Reset to folder-based defaults:
+```bash
+git config --unset user.name
+git config --unset user.email
+```
+
