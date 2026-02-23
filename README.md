@@ -224,3 +224,110 @@ git config --unset user.name
 git config --unset user.email
 ```
 
+---
+
+## Step 11: Common Git Commands Per Account
+
+Now that your SSH aliases are configured (e.g., `bstawy` for personal, `company` for work), you must use the **SSH alias** defined in `~/.ssh/config` instead of `github.com` when running remote-related Git commands.
+
+> **Key Rule:** Replace `github.com` with your SSH Host alias (`bstawy` or `company`) whenever working with remotes.
+
+---
+
+### Add Remote Origin
+
+When connecting a local repo to GitHub, use your SSH alias instead of `github.com`.
+
+**Personal account:**
+```bash
+# Instead of: git remote add origin git@github.com:personal-username/repo-name.git
+git remote add origin git@bstawy:personal-username/repo-name.git
+```
+
+**Company account:**
+```bash
+# Instead of: git remote add origin git@github.com:company-org/repo-name.git
+git remote add origin git@company:company-org/repo-name.git
+```
+
+---
+
+### Clone a Repository
+
+**Personal account:**
+```bash
+# Instead of: git clone git@github.com:personal-username/repo-name.git
+git clone git@bstawy:personal-username/repo-name.git
+```
+
+**Company account:**
+```bash
+# Instead of: git clone git@github.com:company-org/repo-name.git
+git clone git@company:company-org/repo-name.git
+```
+
+> **Tip:** After cloning, move the repo into the correct folder (e.g., `~/dev/Projects/Personal/`) so the folder-based Git identity kicks in automatically.
+
+---
+
+### Push
+
+**Push to personal account:**
+```bash
+git push origin main
+```
+
+**Push to company account:**
+```bash
+git push origin main
+```
+
+> No special syntax needed here — Git uses the remote URL you already set (with the correct alias), so pushing works the same way for both accounts.
+
+**Push and set upstream (first push):**
+```bash
+git push -u origin main
+```
+
+---
+
+### Pull
+
+```bash
+git pull origin main
+```
+
+Again, the remote URL handles the correct SSH key automatically. No extra flags needed.
+
+**Pull with rebase (recommended to keep history clean):**
+```bash
+git pull --rebase origin main
+```
+
+---
+
+### Check & Update Remote URL
+
+If you need to verify or fix a remote URL (e.g., after cloning with `github.com` instead of your alias):
+
+```bash
+# Check current remote URL
+git remote -v
+
+# Update remote URL to use the correct SSH alias
+# Personal:
+git remote set-url origin git@bstawy:personal-username/repo-name.git
+
+# Company:
+git remote set-url origin git@company:company-org/repo-name.git
+```
+
+---
+
+### Quick Reference Table
+
+| Action | Personal | Company |
+|---|---|---|
+| Add remote | `git remote add origin git@bstawy:user/repo.git` | `git remote add origin git@company:org/repo.git` |
+| Clone | `git clone git@bstawy:user/repo.git` | `git clone git@company:org/repo.git` |
+| Test SSH | `ssh -T git@bstawy` | `ssh -T git@company` |
