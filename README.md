@@ -1,7 +1,7 @@
 # Multi-GitHub Accounts & Automatic Git Identity Setup (Windows / macOS / Linux)
 
-![GitHub stars](https://img.shields.io/github/stars/USERNAME/github-multiple-accounts-ssh?style=social)
-![GitHub forks](https://img.shields.io/github/forks/USERNAME/github-multiple-accounts-ssh?style=social)
+![GitHub stars](https://img.shields.io/github/stars/bstawy/Multiple-GitHub-Accounts?style=social)
+![GitHub forks](https://img.shields.io/github/forks/bstawy/Multiple-GitHub-Accounts?style=social)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 > Complete guide to managing multiple GitHub accounts, folder-based Git identities, SSH commit signing, and per-project overrides.
@@ -26,20 +26,20 @@ We will:
 
 ```
 C:/Users/mbast/dev/Projects/Personal   # personal repos
-C:/Users/mbast/dev/Projects/TCZ        # company repos
+C:/Users/mbast/dev/Projects/[Company-Name]        # company repos
 ```
 
 macOS / Linux:
 ```
 ~/dev/Projects/Personal
-~/dev/Projects/TCZ
+~/dev/Projects/[Company-Name]
 ```
 
 All configuration files will be in your **home directory**:
 - `~/.ssh` (SSH keys)
 - `~/.gitconfig` (global Git config)
 - `~/.gitconfig-personal` (personal identity)
-- `~/.gitconfig-tcz` (company identity)
+- `~/.gitconfig-[company-name]` (company identity)
 - `~/.gitignore_global` (global ignores)
 
 On Windows, replace `~` with `C:/Users/USERNAME`
@@ -120,13 +120,13 @@ nano ~/.ssh/config
 ### Example Config
 ```ssh
 # Personal GitHub
-Host personal-github
+Host bstawy   [here you type prefered name]
   HostName github.com
   User git
   IdentityFile ~/.ssh/github-personal
 
 # Company GitHub
-Host company-github
+Host company  [here you type prefered name]
   HostName github.com
   User git
   IdentityFile ~/.ssh/github-work
@@ -149,16 +149,16 @@ touch ~/.gitconfig
 ```ini
 [includeIf "gitdir:C:/Users/mbast/dev/Projects/Personal/"]
     path = C:/Users/mbast/.gitconfig-personal
-[includeIf "gitdir:C:/Users/mbast/dev/Projects/TCZ/"]
-    path = C:/Users/mbast/.gitconfig-tcz
+[includeIf "gitdir:C:/Users/mbast/dev/Projects/[Company-Name]/"]
+    path = C:/Users/mbast/.gitconfig-[company-name]
 ```
 
 **macOS / Linux paths:**
 ```ini
 [includeIf "gitdir:~/dev/Projects/Personal/"]
     path = ~/.gitconfig-personal
-[includeIf "gitdir:~/dev/Projects/TCZ/"]
-    path = ~/.gitconfig-tcz
+[includeIf "gitdir:~/dev/Projects/[Company-Name]/"]
+    path = ~/.gitconfig-[company-name]
 ```
 
 ### Per-Identity Files
@@ -166,16 +166,16 @@ touch ~/.gitconfig
 **~/.gitconfig-personal**
 ```ini
 [user]
-    name = Mohamed Bastawiie
-    email = mohamed.bastawiie@gmail.com
+    name = Personal Name
+    email = your-personal-email@gmail.com
     signingkey = ~/.ssh/github-personal.pub
 ```
 
 **~/.gitconfig-tcz**
 ```ini
 [user]
-    name = Mohamed Bastawiie
-    email = mohamed@tcz.com
+    name = Personal Name
+    email = your-company-email@company.com
     signingkey = ~/.ssh/github-work.pub
 ```
 
